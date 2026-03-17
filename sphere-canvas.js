@@ -1,12 +1,16 @@
 import random from 'canvas-sketch-util/random.js';
 
 export const settings = {
-  dimensions: [ 2048, 1024 ]
+  dimensions: [ 2048, 1024 ],
+  animate: true,
+  fps: 60,
 };
+
+let circleMaxRadius;
 
 export const sketch = ({ width, height }) => {
   const particles = [];
-  const circleMaxRadius = height * 0.8;
+  circleMaxRadius = height * 0.8;
   const circleNum = 1;
   const particlesInCircle = 200;
   for (let i = 1; i <= circleNum; i++) {
@@ -18,18 +22,22 @@ export const sketch = ({ width, height }) => {
       particles.push(new Particle({ x, y }));
     }
   }
-  return ({ context, width, height }) => {
+  return ({ context, width, height, frame }) => {
     context.fillStyle = 'white';
     context.fillRect(0, 0, width, height);
 
     context.save();
     context.translate(width * 0.5, height);
     
-    context.fillStyle = 'black';
-    context.strokeStyle = 'black';
-    context.lineWidth = 3
+    context.lineWidth = 1;
     particles.forEach(particle => {
       particle.draw(context);
+      particle.update(frame);
+
+      const linearGradient = context.createLinearGradient(0, 0, particle.x, particle.y);
+      linearGradient.addColorStop(0, 'rgba(0, 0, 0, 0');
+      linearGradient.addColorStop(1, particle.strokeColor);
+      context.strokeStyle = linearGradient;
       context.beginPath();
       context.moveTo(particle.x, particle.y);
       context.lineTo(0, 0);
@@ -42,18 +50,51 @@ export const sketch = ({ width, height }) => {
 };
 
 class Particle {
-  constructor({x, y, radius = 5}) {
+  constructor({x, y, radius = 3}) {
     this.x = x;
     this.y = y;
+    this.initRadius = radius;
     this.radius = radius;
     this.initX = x;
     this.initY = y;
+
+    this.opacity = 1;
+    this.fillR = 0;
+    this.fillG = 0;
+    this.fillB = 0;
+
+    // for animating pulsation
+    this.animAngle = Math.PI * 2 * random.value();
+  }
+
+  get fillColor() {
+    return `rgba(${this.fillR}, ${this.fillG}, ${this.fillB}, ${this.opacity})`;
+  }
+
+  get strokeColor() {
+    return `rgba(${this.fillR}, ${this.fillG}, ${this.fillB}, ${this.opacity / 2 + 0.1})`;
   }
 
   draw(context) {
     context.beginPath();
     context.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    context.fillStyle = this.fillColor;
     context.fill();
     context.closePath();
+  }
+
+  update(frame) {
+    // size and opacity
+    this.animAngle = (this.animAngle + 0.02) % (Math.PI * 2);
+    this.radius = this.initRadius * ((Math.sin(this.animAngle) + 1) / 2);
+    this.opacity = this.radius;
+
+    // position
+    const xFactor = Math.abs(this.x) / circleMaxRadius;
+    const yFactor = this.y / circleMaxRadius;
+    const noise = random.noise2D(this.initX + frame / 6, this.initY + frame / 6, 0.002, 90)
+    this.x = this.initX + xFactor * noise;
+    this.y = this.initY + yFactor * noise;
+    console.log(noise)
   }
 }
