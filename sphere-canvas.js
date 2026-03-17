@@ -8,6 +8,7 @@ export const settings = {
 
 let circleMaxRadius, canvasHeight, canvasWidth;
 const cursor = { x: -9999, y: -9999 }
+let isDarkMode = false;
 
 export const sketch = ({ canvas, width, height }) => {
   setUpEventListeners(canvas);
@@ -28,12 +29,12 @@ export const sketch = ({ canvas, width, height }) => {
   }
   
   return ({ context, width, height, frame }) => {
-    context.fillStyle = 'white';
+    context.fillStyle = isDarkMode ? '#0c0026' : 'white';
     context.fillRect(0, 0, width, height);
 
     const gradient = context.createRadialGradient(
       width * 0.5, height, 0,
-      width * 0.5, height, height * 1.2
+      width * 0.5, height, height * 1.5
     );
     gradient.addColorStop(0, 'rgba(255, 153, 0, 1)');
     gradient.addColorStop(0.4, 'rgba(253, 94, 83, 0.6)');
@@ -85,9 +86,9 @@ class Particle {
     this.vy = 0;
 
     this.opacity = 1;
-    this.fillR = 0;
-    this.fillG = 0;
-    this.fillB = 0;
+    this.fillR = 103;
+    this.fillG = 58;
+    this.fillB = 183;
 
     // for animating pulsation
     this.animAngle = Math.PI * 2 * random.value();
@@ -113,7 +114,19 @@ class Particle {
     // size and opacity
     this.animAngle = (this.animAngle + 0.02) % (Math.PI * 2);
     this.radius = this.initRadius * ((Math.sin(this.animAngle) + 1) / 2);
-    this.opacity = this.radius;
+    const distFromCenter = Math.sqrt(this.x * this.x + this.y * this.y);
+    const maxOpacity = Math.max(0.8, 1 - (distFromCenter / circleMaxRadius));
+    this.opacity = (this.radius / this.initRadius) * maxOpacity;
+    const t = Math.min(1, distFromCenter / circleMaxRadius);
+    if (isDarkMode) {
+      this.fillR = 255 + (159 - 255) * t;
+      this.fillG = 153 + (168 - 153) * t;
+      this.fillB = 0 + (218 - 0) * t;
+    } else {
+      this.fillR = 103 + (255 - 103) * t;
+      this.fillG = 58 + (105 - 58) * t;
+      this.fillB = 183 + (180 - 183) * t;
+    }  
     
     // applying noise
     const xFactor = Math.abs(this.x) / circleMaxRadius;
@@ -163,4 +176,12 @@ function setUpEventListeners(elCanvas) {
     cursor.x = -9999;
     cursor.y = -9999;
   })
+
+  const toggleBtn = document.getElementById('theme-toggle');
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      isDarkMode = !isDarkMode;
+      document.body.classList.toggle('dark', isDarkMode);
+    });
+  }
 }
