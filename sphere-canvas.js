@@ -6,25 +6,27 @@ export const settings = {
   fps: 60,
 };
 
-let circleMaxRadius;
+let circleMaxRadius, canvasHeight, canvasWidth;
 const cursor = { x: -9999, y: -9999 }
 
-export const sketch = ({ canvas, height }) => {
+export const sketch = ({ canvas, width, height }) => {
   setUpEventListeners(canvas);
-  
+  canvasWidth = width;
+  canvasHeight = height;
+
   const particles = [];
   circleMaxRadius = height * 0.8;
   const circleNum = 1;
-  const particlesInCircle = 200;
+  const particlesInCircle = 300;
   for (let i = 1; i <= circleNum; i++) {
     for (let j = 0; j < particlesInCircle; j++) {
       let [x, y] = random.insideCircle(circleMaxRadius / i);
       x = Math.floor(x);
       y = -Math.abs(Math.floor(y));
-      console.log(y)
       particles.push(new Particle({ x, y }));
     }
   }
+  
   return ({ context, width, height, frame }) => {
     context.fillStyle = 'white';
     context.fillRect(0, 0, width, height);
@@ -72,6 +74,15 @@ class Particle {
     this.radius = radius;
     this.initX = x;
     this.initY = y;
+    this.pullFactor = 0.02;
+    this.pushFactor = 0.05;
+    this.dampFactor = 0.95;
+
+    this.minDistToCursor = 300;
+    this.ax = 0;
+    this.ay = 0;
+    this.vx = 0;
+    this.vy = 0;
 
     this.opacity = 1;
     this.fillR = 0;
@@ -103,14 +114,40 @@ class Particle {
     this.animAngle = (this.animAngle + 0.02) % (Math.PI * 2);
     this.radius = this.initRadius * ((Math.sin(this.animAngle) + 1) / 2);
     this.opacity = this.radius;
-
-    // position
+    
+    // applying noise
     const xFactor = Math.abs(this.x) / circleMaxRadius;
     const yFactor = this.y / circleMaxRadius;
     const noise = random.noise2D(this.initX + frame / 6, this.initY + frame / 6, 0.006, 90)
     this.x = this.initX + xFactor * noise;
     this.y = this.initY + yFactor * noise;
+
+    let deltaX, deltaY, deltaHyp;
+    // pulling force
+    deltaX = this.initX - this.x;
+    deltaY = this.initY - this.y;
+    this.ax = deltaX * this.pullFactor;
+    this.ay = deltaY * this.pullFactor;
+
+    // pushing force
+    deltaX = (this.x + canvasWidth * 0.5) - cursor.x;
+    deltaY = (this.y + canvasHeight) - cursor.y;
+    deltaHyp = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+    const cursorProximity = this.minDistToCursor - deltaHyp;
+
+    if (cursorProximity > 0) {
+      this.ax += (deltaX / deltaHyp) * cursorProximity * this.pushFactor;
+      this.ay += (deltaY / deltaHyp) * cursorProximity * this.pushFactor;
+    }
+
+    this.vx += this.ax;
+    this.vy += this.ay;
+    this.vx *= this.dampFactor;
+    this.vy *= this.dampFactor;
+    this.x += this.vx;
+    this.y += this.vy;
   }
+
 }
 
 
