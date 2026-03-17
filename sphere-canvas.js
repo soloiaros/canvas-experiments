@@ -7,8 +7,11 @@ export const settings = {
 };
 
 let circleMaxRadius;
+const cursor = { x: -9999, y: -9999 }
 
-export const sketch = ({ width, height }) => {
+export const sketch = ({ canvas, height }) => {
+  setUpEventListeners(canvas);
+  
   const particles = [];
   circleMaxRadius = height * 0.8;
   const circleNum = 1;
@@ -107,6 +110,20 @@ class Particle {
     const noise = random.noise2D(this.initX + frame / 6, this.initY + frame / 6, 0.006, 90)
     this.x = this.initX + xFactor * noise;
     this.y = this.initY + yFactor * noise;
-    console.log(noise)
   }
+}
+
+
+function setUpEventListeners(elCanvas) {
+  elCanvas.addEventListener('mousemove', (event) => {
+    const x = (event.offsetX / elCanvas.offsetWidth) * elCanvas.width;
+    const y = (event.offsetY / elCanvas.offsetHeight) * elCanvas.height;
+    cursor.x = x;
+    cursor.y = y;
+  });
+
+  elCanvas.addEventListener('mouseleave', () => {
+    cursor.x = -9999;
+    cursor.y = -9999;
+  })
 }
