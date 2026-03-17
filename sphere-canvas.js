@@ -18,7 +18,7 @@ export const sketch = ({ canvas, width, height }) => {
   const particles = [];
   circleMaxRadius = height * 0.8;
   const circleNum = 1;
-  const particlesInCircle = 300;
+  const particlesInCircle = 350;
   for (let i = 1; i <= circleNum; i++) {
     for (let j = 0; j < particlesInCircle; j++) {
       let [x, y] = random.insideCircle(circleMaxRadius / i);
@@ -75,11 +75,11 @@ class Particle {
     this.radius = radius;
     this.initX = x;
     this.initY = y;
-    this.pullFactor = 0.02;
-    this.pushFactor = 0.05;
-    this.dampFactor = 0.95;
+    this.pullFactor = 0.005;
+    this.pushFactor = 0.06;
+    this.dampFactor = 0.75;
 
-    this.minDistToCursor = 300;
+    this.minDistToCursor = 400;
     this.ax = 0;
     this.ay = 0;
     this.vx = 0;
@@ -119,13 +119,13 @@ class Particle {
     this.opacity = (this.radius / this.initRadius) * maxOpacity;
     const t = Math.min(1, distFromCenter / circleMaxRadius);
     if (isDarkMode) {
-      this.fillR = 255 + (159 - 255) * t;
-      this.fillG = 153 + (168 - 153) * t;
-      this.fillB = 0 + (218 - 0) * t;
+      this.fillR = 245;
+      this.fillG = 248;
+      this.fillB = 250;
     } else {
-      this.fillR = 103 + (255 - 103) * t;
-      this.fillG = 58 + (105 - 58) * t;
-      this.fillB = 183 + (180 - 183) * t;
+      this.fillR = 46;
+      this.fillG = 26;
+      this.fillB = 71;
     }  
     
     // applying noise
