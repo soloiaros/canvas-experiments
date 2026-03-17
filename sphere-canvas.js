@@ -26,6 +26,18 @@ export const sketch = ({ width, height }) => {
     context.fillStyle = 'white';
     context.fillRect(0, 0, width, height);
 
+    const gradient = context.createRadialGradient(
+      width * 0.5, height, 0,
+      width * 0.5, height, height * 1.2
+    );
+    gradient.addColorStop(0, 'rgba(255, 153, 0, 1)');
+    gradient.addColorStop(0.4, 'rgba(253, 94, 83, 0.6)');
+    gradient.addColorStop(0.7, 'rgba(103, 58, 183, 0.2)');
+    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, width, height);
+
     context.save();
     context.translate(width * 0.5, height);
     
@@ -92,7 +104,7 @@ class Particle {
     // position
     const xFactor = Math.abs(this.x) / circleMaxRadius;
     const yFactor = this.y / circleMaxRadius;
-    const noise = random.noise2D(this.initX + frame / 6, this.initY + frame / 6, 0.002, 90)
+    const noise = random.noise2D(this.initX + frame / 6, this.initY + frame / 6, 0.006, 90)
     this.x = this.initX + xFactor * noise;
     this.y = this.initY + yFactor * noise;
     console.log(noise)
